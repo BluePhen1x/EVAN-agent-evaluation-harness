@@ -21,6 +21,21 @@ pip install -e ".[dev]"
 
 No API keys are stored in traces/exports.
 
+## Model providers
+
+Set the API key for the provider you use (keys stay in env/memory only; never in
+traces, logs or URLs):
+
+```bash
+export OPENAI_API_KEY=...
+export ANTHROPIC_API_KEY=...
+export GEMINI_API_KEY=...
+```
+
+For local models, run Lumina Edge separately and point AEH at
+`http://127.0.0.1:8090/v1` (`provider: lumina_edge`; `llama_cpp` remains an alias).
+See `docs/installation.md` for the full steps.
+
 ## Run the harness (UI)
 
 ```bash
@@ -50,7 +65,7 @@ Dry-run a plan (no model calls, no writes):
 aeh run --config configs/pilot.yaml --dry-run
 ```
 
-Run (requires an explicit model port; providers are not merged yet):
+Run (requires an explicit model port until the provider factory is wired into `aeh run`):
 
 ```bash
 aeh run --config configs/pilot.yaml --port scripts.dev.gemini_port:GeminiPort --limit 2 --runs 1 --sleep 5 --run-id pilot-smoke
@@ -71,7 +86,7 @@ aeh export results/<run_id>
 - `src/aeh/detectors/` — deterministic detectors and findings.
 - `src/aeh/cli/` — thin Typer CLI (`validate`, `list`, `run`, `export`).
 - `src/aeh/config/` — YAML config loader/validation.
-- `src/aeh/providers/` — model provider ports (owned by provider team; not merged here).
+- `src/aeh/providers/` — model provider adapters (Lumina Edge, OpenAI, Anthropic, Gemini, fake).
 - `src/aeh/metrics/` — metric computation (owned by metrics team; not merged here).
 - `src/aeh/reporting/` — reporting/plots (not merged here).
 - `configs/` — run configs (`configs/pilot.yaml`).
